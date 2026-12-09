@@ -26,10 +26,10 @@ std::string runScript(const std::string& path) {
 }
 
 enum class RequestType {
+    NONE,
     GET,
     POST
 };
-
 
 class Server {
     private:
@@ -37,16 +37,17 @@ class Server {
     public:
     Server(const std::string& root) : root(root) {}
     std::string handleRequest(const std::string& siteName, RequestType request) {
-        std::string requestFileName;
-        if(request == RequestType::GET) requestFileName = "GET.exe";
-        else requestFileName = "POST.exe";
+        std::string requestFileName("default");
+        std::string errorMes = "error: ivalid request for " + siteName + '\n';
+
+        if (request == RequestType::GET) requestFileName = "GET.exe";
+        else if (request == RequestType::POST) requestFileName = "POST.exe";
         fs::path website = root / siteName;
         fs::path fullPath = website / requestFileName;
 
-        if(!fs::exists(fullPath)) return "error: invaid request for " + siteName;
+        if(!fs::exists(fullPath)) return errorMes;
 
         std::string path = fullPath.string();
-
         return runScript(path);
     }
 };
@@ -81,7 +82,7 @@ int main() {
     struct Request {std::string website; RequestType request;};
     std::vector<Request> requests = {
         {"ilovenumberfive.com", RequestType::GET}, 
-        {"ilovenumberfive.com", RequestType::GET},
+        {"ilovenumberfive.com", RequestType::NONE},
         {"ilovenumberfive.com", RequestType::POST},
         {"ilovenumberseven.com", RequestType::GET},
         {"ilovenumberseven.com", RequestType::POST},
@@ -115,5 +116,4 @@ int main() {
     // waiting for the threads so main doesnt finish before them
 
     return 0;
-}
 }
